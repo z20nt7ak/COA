@@ -1,63 +1,102 @@
-volumes:
-  pg_lab_work:
-
 services:
   lab_work_db:
     image: postgres:18
-    container_name: lab_work_db
-    restart: unless-stopped
     environment:
-      - POSTGRES_USER=postgres3
-      - POSTGRES_PASSWORD=0000
-      - POSTGRES_DB=lab_work_db
+      POSTGRES_USER: postgres3
+      POSTGRES_PASSWORD: "0000"
+      POSTGRES_DB: lab_work_db
     volumes:
       - pg_lab_work:/var/lib/postgresql
     ports:
       - "127.0.0.1:5433:5432"
 
-  payara:
-    image: payara/server-full:7.2026.10
-    container_name: payara
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://lab_work_db:5432/lab_work_db
-      - DEPLOY_PROPS=--properties implicitCdiEnabled=false
+  config-server:
+    image: eclipse-temurin:21-jre
+    command: java -jar /app.jar
     volumes:
-      - ./Labs/target/labs.war:/opt/payara/deployments/labs.war
-      - ./payara/keystore.p12:/opt/payara/appserver/glassfish/domains/domain1/config/keystore.p12
-      - ./payara/pre-boot-commands.asadmin:/opt/payara/config/pre-boot-commands.asadmin
+      - ./config-server/target/config-server-0.0.1-SNAPSHOT.jar:/app.jar:ro
     ports:
-      - "8181:8181"
+      - "127.0.0.1:8888:8888"
 
-  jetty:
-    image: jetty:12.1-jdk21
-    container_name: jetty
-    command: >
-      --module=ee11-deploy,ee11-annotations,https
-      jetty.sslContext.keyStorePath=etc/keystore.p12
-      jetty.sslContext.keyStorePassword=changeit
-      jetty.http.host=127.0.0.1
-    environment:
-      - LABS_API_URL=https://payara:8181/labs
-      - LABS_TRUSTSTORE_PATH=/certs/truststore.p12
-      - LABS_TRUSTSTORE_PASSWORD=changeit
+  discovery-server:
+    image: eclipse-temurin:21-jre
+    command: java -jar /app.jar
     volumes:
-      - ./Bars/target/bars.war:/var/lib/jetty/webapps/bars.war
-      - ./certs/server-keystore.p12:/var/lib/jetty/etc/keystore.p12:ro
-      - ./certs/truststore.p12:/certs/truststore.p12:ro
+      - ./discovery-server/target/discovery-server-0.0.1-SNAPSHOT.jar:/app.jar:ro
     ports:
-      - "8443:8443"
+      - "127.0.0.1:8761:8761"
+
+  labs-1: &labs
+    image: eclipse-temurin:21-jre
+    command: java -jar /app.jar
+    volumes:
+      - ./Labs/target/labs.jar:/app.jar:ro
+    environment: &labs-env
+      SERVER_PORT: "8082"
+      EUREKA_INSTANCE_HOSTNAME: labs-1
+      CONFIG_SERVER_URL: http://config-server:8888
+      SPRING_DATASOURCE_URL: jdbc:postgresql://lab_work_db:5432/lab_work_db
+      SPRING_DATASOURCE_PASSWORD: "0000"
+      SPRING_APPLICATION_JSON: &eureka '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8761/eureka/"}}}}'
+    depends_on:
+      - lab_work_db
+      - config-server
+      - discovery-server
+    restart: on-failure
+
+  labs-2:
+    <<: *labs
+    environment:
+      <<: *labs-env
+      SERVER_PORT: "8084"
+      EUREKA_INSTANCE_HOSTNAME: labs-2
+
+  bars-1: &bars
+    image: eclipse-temurin:21-jre
+    command: java -jar /app.jar
+    volumes:
+      - ./Bars/target/bars.jar:/app.jar:ro
+    environment: &bars-env
+      SERVER_PORT: "8081"
+      LABS_API_URL: http://api-gateway:8080/labs
+
+  bars-2:
+    <<: *bars
+    environment:
+      <<: *bars-env
+      SERVER_PORT: "8083"
+
+  haproxy:
+    image: haproxy:3.2
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - bars-1
+      - bars-2
+
+  api-gateway:
+    image: eclipse-temurin:11-jre
+    command: java -jar /app.jar
+    volumes:
+      - ./api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    environment:
+      BARS_UPSTREAM_URL: http://haproxy:8090
+      SPRING_APPLICATION_JSON: *eureka
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - discovery-server
+      - haproxy
 
   front:
     image: nginx:1.27
-    container_name: front
     volumes:
-      - ./front/dist:/usr/share/nginx/html:ro
-      - ./front/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./certs/server.crt:/certs/server.crt:ro
-      - ./certs/server.key:/certs/server.key:ro
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "443:443"
+      - "127.0.0.1:3000:80"
     depends_on:
-      - payara
-      - jetty
+      - api-gateway
 
+volumes:
+  pg_lab_work:

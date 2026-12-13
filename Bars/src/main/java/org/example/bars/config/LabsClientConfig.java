@@ -16,6 +16,11 @@ public class LabsClientConfig {
 
     @Bean
     public RestClient labsRestClient(@Value("${labs.api.url}") String labsUrl, @Value("${labs.truststore.path}") String trustStorePath, @Value("${labs.truststore.password}") String trustStorePassword) throws Exception {
+        if (labsUrl.startsWith("http://")) {
+            return RestClient.builder()
+                    .baseUrl(labsUrl)
+                    .build();
+        }
         KeyStore trustStore = KeyStore.getInstance("PKCS12");
         try (InputStream in = new FileInputStream(trustStorePath)) {
             trustStore.load(in, trustStorePassword.toCharArray());
