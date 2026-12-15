@@ -14,5 +14,4 @@ public interface DisciplineRepository extends JpaRepository<Discipline, Long>, J
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from Discipline d where d.id = :id")
     Optional<Discipline> lockById(@Param("id") long id);
-
 }
