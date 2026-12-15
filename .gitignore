@@ -7,3 +7,5 @@ target/
 /script/load_to_server.txt
 /script/
 /frontend/node_modules/
+/.env
+/certs/

@@ -10,8 +10,8 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>Labs</module>
-        <module>Bars</module>
+        <module>labs-service</module>
+        <module>bars-service</module>
         <module>config-server</module>
         <module>api-gateway</module>
         <module>discovery-server</module>

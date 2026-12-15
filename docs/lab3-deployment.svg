@@ -1,13 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 930" width="1280" height="930" role="img" aria-labelledby="title desc">
   <title id="title">ЛР3 · Диаграмма развёртывания COA</title>
-  <desc id="desc">На VPS браузер получает фронтенд из Nginx по HTTP на порту 3000. Nginx передаёт запросы API в Zuul. Ribbon выбирает экземпляр Labs через реестр Eureka, Labs возвращает ответ в Zuul. Запросы к Bars проходят через HAProxy. Bars вызывает Labs через Zuul. Оба Labs получают настройки из Config Server и используют общую базу PostgreSQL.</desc>
+  <desc id="desc">Браузер подключается к Nginx по HTTPS. Nginx и bars-service вызывают Zuul по HTTP. Zuul через Ribbon обращается к labs-service по HTTPS. Для вызова bars-service шлюз отправляет HTTP-запрос в HAProxy, который подключается к экземплярам по HTTPS.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0 0L10 5L0 10Z" fill="#275477"/>
-    </marker>
-    <marker id="service-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-      <path d="M0 0L10 5L0 10Z" fill="#685387"/>
-    </marker>
     <style>
       text { font-family: 'Segoe UI', Arial, sans-serif; fill: #132c43; }
       .title { font-size: 32px; font-weight: 700; }
@@ -16,14 +10,6 @@
       .detail { font-size: 15px; fill: #354d62; }
       .label { font-size: 14px; fill: #275477; }
       .service-label { font-size: 14px; fill: #644d82; }
-      .node { stroke-width: 1.25; rx: 10; }
-      .neutral { fill: #fff; stroke: #afbfce; }
-      .blue { fill: #e2effe; stroke: #8aaacf; }
-      .gold { fill: #fff2d9; stroke: #d0ac61; }
-      .purple { fill: #f2ebfa; stroke: #b9a6cd; }
-      .flow, .service { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
-      .flow { stroke: #275477; marker-end: url(#arrow); }
-      .service { stroke: #685387; stroke-dasharray: 6 4; marker-end: url(#service-arrow); }
     </style>
   </defs>
 
@@ -32,7 +18,7 @@
 
   <rect x="500" y="76" width="280" height="83" rx="13" fill="#f8fbfd" stroke="#b5c4d2"/>
   <text class="group" x="518" y="100">КОМПЬЮТЕР ПОЛЬЗОВАТЕЛЯ</text>
-  <rect class="node neutral" x="528" y="110" width="224" height="36"/>
+  <rect rx="10" stroke-width="1.25" fill="#fff" stroke="#afbfce" x="528" y="110" width="224" height="36"/>
   <text class="name" x="640" y="135" text-anchor="middle">Браузер</text>
 
   <rect x="32" y="182" width="1216" height="683" rx="17" fill="#f9fbfd" stroke="#a8bbcb"/>
@@ -42,86 +28,101 @@
   <text class="group" x="359" y="356">API GATEWAY · :8080</text>
 
   <!-- Запросы приложения и доступ к данным -->
-  <path class="flow" d="M640 146V214"/>
-  <path class="flow" d="M640 283V380"/>
-  <path class="flow" d="M640 444V474"/>
-  <path class="flow" d="M640 527V619"/>
-  <path class="flow" d="M764 651H809Q819 651 819 641V472Q819 462 809 462H723Q713 462 713 452V444"/>
-  <path class="flow" d="M740 412H1050V474"/>
-  <path class="flow" d="M1050 548V619"/>
-  <path class="flow" d="M1150 647H1196V366H701V380"/>
-  <path class="flow" d="M640 704V777"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M640 146V214"/>
+  <path fill="#275477" d="M640 214L646 202L634 202Z"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M640 283V380"/>
+  <path fill="#275477" d="M640 380L646 368L634 368Z"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M640 444V474"/>
+  <path fill="#275477" d="M640 474L646 462L634 462Z"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M640 527V619"/>
+  <path fill="#275477" d="M640 619L646 607L634 607Z"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M740 397H950"/>
+  <path fill="#275477" d="M950 397L938 403L938 391Z"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M1050 444V619"/>
+  <path fill="#275477" d="M1050 619L1056 607L1044 607Z"/>
+  <!-- Вызов labs-service из bars-service через шлюз -->
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M930 661H818V428H740"/>
+  <path fill="#275477" d="M740 428L752 422L752 434Z"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M640 704V777"/>
+  <path fill="#275477" d="M640 777L646 765L634 765Z"/>
 
   <!-- Реестр и конфигурация -->
-  <path class="service" d="M365 501H154V619"/>
-  <path class="service" d="M517 501H554"/>
-  <path class="service" d="M474 681H268"/>
-  <path class="service" d="M540 704V743H404V777"/>
+  <path fill="none" stroke="#685387" stroke-width="1.8" stroke-dasharray="6 4" d="M365 501H154V619"/>
+  <path fill="#685387" d="M154 619L160 607L148 607Z"/>
+  <path fill="none" stroke="#685387" stroke-width="1.8" stroke-dasharray="6 4" d="M517 501H554"/>
+  <path fill="#685387" d="M554 501L542 507L542 495Z"/>
+  <path fill="none" stroke="#685387" stroke-width="1.8" stroke-dasharray="6 4" d="M474 681H268"/>
+  <path fill="#685387" d="M268 681L280 675L280 687Z"/>
+  <path fill="none" stroke="#685387" stroke-width="1.8" stroke-dasharray="6 4" d="M540 704V743H404V777"/>
+  <path fill="#685387" d="M404 777L410 765L398 765Z"/>
 
   <g text-anchor="middle">
-    <rect class="node neutral" x="532" y="214" width="216" height="69"/>
+    <rect rx="10" stroke-width="1.25" fill="#fff" stroke="#afbfce" x="532" y="214" width="216" height="69"/>
     <text class="name" x="640" y="239">Nginx · React</text>
-    <text class="detail" x="640" y="263">front · хост :3000 → :80</text>
+    <text class="detail" x="640" y="263">front · хост :3000 → :443</text>
 
-    <rect class="node blue" x="540" y="380" width="200" height="64"/>
+    <rect rx="10" stroke-width="1.25" fill="#e2effe" stroke="#8aaacf" x="540" y="380" width="200" height="64"/>
     <text class="name" x="640" y="407">Zuul Proxy</text>
     <text class="detail" x="640" y="429">Маршрутизация HTTP</text>
 
-    <rect class="node neutral" x="365" y="474" width="152" height="53"/>
+    <rect rx="10" stroke-width="1.25" fill="#fff" stroke="#afbfce" x="365" y="474" width="152" height="53"/>
     <text class="name" x="441" y="507">Eureka Client</text>
 
-    <rect class="node blue" x="554" y="474" width="172" height="53"/>
-    <text class="name" x="640" y="507">Ribbon</text>
+    <rect rx="10" stroke-width="1.25" fill="#e2effe" stroke="#8aaacf" x="554" y="474" width="172" height="53"/>
+    <text class="name" x="640" y="496">Ribbon</text>
+    <text class="detail" x="640" y="517">RoundRobinRule</text>
 
-    <rect class="node gold" x="950" y="474" width="200" height="74"/>
-    <text class="name" x="1050" y="505">HAProxy</text>
-    <text class="detail" x="1050" y="529">haproxy:8090</text>
+    <rect rx="10" stroke-width="1.25" fill="#fff2d9" stroke="#d0ac61" x="950" y="380" width="200" height="64"/>
+    <text class="name" x="1050" y="407">HAProxy</text>
+    <text class="detail" x="1050" y="429">haproxy:8090</text>
 
-    <rect class="node purple" x="64" y="619" width="204" height="85"/>
+    <rect rx="10" stroke-width="1.25" fill="#f2ebfa" stroke="#b9a6cd" x="64" y="619" width="204" height="85"/>
     <text class="name" x="166" y="649">Eureka Server</text>
     <text class="detail" x="166" y="676">discovery-server:8761</text>
 
-    <rect class="node blue" x="474" y="619" width="290" height="85"/>
-    <text class="name" x="619" y="645">Labs × 2</text>
+    <rect rx="10" stroke-width="1.25" fill="#e2effe" stroke="#8aaacf" x="474" y="619" width="290" height="85"/>
+    <text class="name" x="619" y="645">labs-service × 2</text>
     <text class="detail" x="619" y="667">labs-1:8082 · labs-2:8084</text>
     <text class="detail" x="619" y="689">Лабораторные работы и дисциплины</text>
 
-    <rect class="node gold" x="950" y="619" width="200" height="85"/>
-    <text class="name" x="1050" y="645">Bars × 2</text>
+    <rect rx="10" stroke-width="1.25" fill="#fff2d9" stroke="#d0ac61" x="930" y="619" width="240" height="85"/>
+    <text class="name" x="1050" y="645">bars-service × 2</text>
     <text class="detail" x="1050" y="667">bars-1:8081 · bars-2:8083</text>
     <text class="detail" x="1050" y="689">Привязка и отвязка работ</text>
 
-    <rect class="node purple" x="293" y="777" width="222" height="63"/>
+    <rect rx="10" stroke-width="1.25" fill="#f2ebfa" stroke="#b9a6cd" x="293" y="777" width="222" height="63"/>
     <text class="name" x="404" y="804">Config Server</text>
     <text class="detail" x="404" y="826">config-server:8888</text>
 
-    <path d="M535 790V828C535 845 745 845 745 828V790Z" fill="#e6f4ee" stroke="#82ad9a" stroke-width="1.25"/>
-    <ellipse cx="640" cy="790" rx="105" ry="13" fill="#f0faf5" stroke="#82ad9a" stroke-width="1.25"/>
-    <text class="name" x="640" y="818">PostgreSQL</text>
-    <text class="detail" x="640" y="837">lab_work_db:5432</text>
+    <path d="M527 787V839C527 856 753 856 753 839V787Z" fill="#e6f4ee" stroke="#82ad9a" stroke-width="1.25"/>
+    <ellipse cx="640" cy="787" rx="113" ry="10" fill="#f0faf5" stroke="#82ad9a" stroke-width="1.25"/>
+    <text class="name" x="640" y="819">PostgreSQL</text>
+    <text class="detail" x="640" y="839">lab_work_db:5432</text>
   </g>
 
   <g class="label">
-    <text x="655" y="175">HTTP · 176.12.70.243:3000</text>
-    <text x="655" y="305">HTTP /api/… · Nginx убирает /api</text>
-    <text x="654" y="462">/labs/**</text>
-    <text x="655" y="577">HTTP · RoundRobinRule</text>
-    <text x="833" y="570">HTTP-ответ</text>
-    <text x="833" y="589">Labs → Zuul</text>
-    <text x="917" y="404">HTTP /bars/**</text>
-    <text x="1064" y="583">HTTP · roundrobin</text>
-    <text x="967" y="356">Bars → Zuul · HTTP /labs/…</text>
+    <text x="655" y="175">HTTPS · 176.12.70.243:3000</text>
+    <text x="655" y="305">HTTP · убирает /api</text>
+    <text x="654" y="462">HTTP /labs/**</text>
+    <text x="655" y="577">HTTPS</text>
+    <text x="845" y="386" text-anchor="middle">HTTP /bars/**</text>
+    <text x="1064" y="524">HTTPS</text>
+    <text x="1064" y="544">Round Robin</text>
+    <text x="832" y="573">HTTP /labs/**</text>
+    <text x="832" y="593">Вызов из bars-service</text>
     <text x="654" y="744">JDBC · SQL</text>
   </g>
   <g class="service-label">
-    <text x="172" y="491">Обновление реестра</text>
-    <text x="536" y="464" text-anchor="middle">Адреса Labs</text>
+    <text x="172" y="491">HTTP · Реестр</text>
+    <text x="536" y="464" text-anchor="middle">Список Labs</text>
     <text x="284" y="672">Регистрация и heartbeat</text>
-    <text x="330" y="732">Настройки при запуске</text>
+    <text x="330" y="732">HTTP · Настройки</text>
   </g>
 
-  <path class="flow" d="M54 894H91"/>
-  <text class="detail" x="104" y="900">HTTP-запросы, ответы и доступ к БД</text>
-  <path class="service" d="M454 894H491"/>
+  <path fill="none" stroke="#275477" stroke-width="1.8" d="M54 894H91"/>
+  <path fill="#275477" d="M91 894L79 900L79 888Z"/>
+  <text class="detail" x="104" y="900">Запросы к сервисам и базе данных</text>
+  <path fill="none" stroke="#685387" stroke-width="1.8" stroke-dasharray="6 4" d="M454 894H491"/>
+  <path fill="#685387" d="M491 894L479 900L479 888Z"/>
   <text class="detail" x="504" y="900">Конфигурация и реестр</text>
 </svg>
