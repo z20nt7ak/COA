@@ -15,5 +15,6 @@
         <module>config-server</module>
         <module>api-gateway</module>
         <module>discovery-server</module>
+        <module>mule-esb</module>
     </modules>
 </project>

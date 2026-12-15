@@ -10,3 +10,4 @@ target/
 /.env
 /certs/
 /mule/mule-standalone-*
+/mule/apps/

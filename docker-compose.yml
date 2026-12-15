@@ -95,20 +95,11 @@ services:
 
   api-gateway:
     image: eclipse-temurin:11-jre
-    command:
-      - /bin/sh
-      - -c
-      - |
-        exec java -Dlabs.ribbon.IsSecure=true \
-          -Djavax.net.ssl.trustStore=/certs/truststore.p12 \
-          -Djavax.net.ssl.trustStoreType=PKCS12 \
-          "-Djavax.net.ssl.trustStorePassword=$${TRUSTSTORE_PASSWORD}" \
-          -jar /app.jar
+    command: java -jar /app.jar
     volumes:
       - ./api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar:/app.jar:ro
-      - ./certs/truststore.p12:/certs/truststore.p12:ro
     environment:
-      TRUSTSTORE_PASSWORD: ${TRUSTSTORE_PASSWORD:?Set TRUSTSTORE_PASSWORD in .env}
+      LABS_UPSTREAM_URL: ${LABS_UPSTREAM_URL:-http://mule:8081}
       BARS_UPSTREAM_URL: http://haproxy:8090
       SPRING_APPLICATION_JSON: *eureka
     ports:
@@ -116,11 +107,18 @@ services:
     depends_on:
       - discovery-server
       - haproxy
+      - mule
 
   mule:
-    build: ./mule
+    build: .
+    environment:
+      TRUSTSTORE_PASSWORD: ${TRUSTSTORE_PASSWORD:?Set TRUSTSTORE_PASSWORD in .env}
+      JAVA_TOOL_OPTIONS: -Dmule.tlsStores.filesystemLookup.enable=true
     ports:
       - "127.0.0.1:${LAB4_MULE_PORT:-18081}:8081"
+    volumes:
+      - ./mule/apps:/opt/mule-standalone-4.12.0/apps
+      - ./certs/truststore.p12:/certs/truststore.p12:ro
     depends_on:
       - labs-1
 

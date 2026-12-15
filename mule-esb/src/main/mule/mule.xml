@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+          http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+          http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+          http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd">
+    <http:listener-config name="rest">
+        <http:listener-connection host="0.0.0.0" port="8081"/>
+    </http:listener-config>
+
+    <http:request-config name="labsSoap">
+        <http:request-connection protocol="HTTPS" host="labs-1" port="8082">
+            <tls:context>
+                <tls:trust-store path="/certs/truststore.p12"
+                                 password="${TRUSTSTORE_PASSWORD}" type="PKCS12"/>
+            </tls:context>
+        </http:request-connection>
+    </http:request-config>
+
+    <flow name="changeLabWorkDiscipline">
+        <http:listener config-ref="rest"
+                       path="/lab-works/{id}/discipline/{disciplineId}"
+                       allowedMethods="PUT,DELETE">
+            <http:response statusCode="#[vars.status default 204]"/>
+            <http:error-response statusCode="502">
+                <http:body>#[output application/json --- {status: 502, error: "Bad Gateway", message: "Первый сервис недоступен"}]</http:body>
+            </http:error-response>
+        </http:listener>
+
+        <set-variable variableName="link" value="#[attributes.method == 'PUT']"/>
+        <set-payload value="#[output application/xml
+            ns soap http://schemas.xmlsoap.org/soap/envelope/
+            ns labs urn:labs
+            var request = {labs#id: attributes.uriParams.id, labs#disciplineId: attributes.uriParams.disciplineId}
+            ---
+            {soap#Envelope: {soap#Body: (if (vars.link) {labs#linkLabWorkRequest: request}
+                                         else {labs#unlinkLabWorkRequest: request})}}]"/>
+        <http:request config-ref="labsSoap" method="POST" path="/services/lab-works">
+            <http:headers>#[{
+                "Content-Type": "text/xml; charset=utf-8",
+                SOAPAction: if (vars.link) '"urn:labs:LinkLabWork"' else '"urn:labs:UnlinkLabWork"'
+            }]</http:headers>
+            <http:response-validator>
+                <http:success-status-code-validator values="200,500"/>
+            </http:response-validator>
+        </http:request>
+        <choice>
+            <when expression="#[attributes.statusCode == 500]">
+                <flow-ref name="soapFaultToRest"/>
+            </when>
+            <otherwise>
+                <set-variable variableName="status" value="#[204]"/>
+                <set-payload value="#[null]"/>
+            </otherwise>
+        </choice>
+        <error-handler>
+            <on-error-propagate logException="true">
+                <logger level="ERROR"
+                        message="#['Labs SOAP adapter: ' ++ (error.description default 'unknown error')]"/>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="labsRest">
+        <http:listener config-ref="rest" path="/*">
+            <http:response statusCode="#[vars.status]"/>
+            <http:error-response statusCode="502">
+                <http:body>#[output application/json --- {status: 502, error: "Bad Gateway", message: "Первый сервис недоступен"}]</http:body>
+            </http:error-response>
+        </http:listener>
+        <set-variable variableName="route" value="#[import route from modules::LabsRest
+            output application/java --- route(attributes.method, attributes.requestPath)]"/>
+        <choice>
+            <when expression="#[vars.route == null]">
+                <set-variable variableName="status" value="#[404]"/>
+                <set-payload value="#[output application/json --- {status: 404, error: 'Not Found', message: 'Ресурс не найден'}]"/>
+            </when>
+            <otherwise>
+                <set-payload value="#[import soapRequest from modules::LabsRest
+                    output application/xml ---
+                    soapRequest(vars.route.operation, vars.route.id, attributes.queryParams, payload)]"/>
+                <http:request config-ref="labsSoap" method="POST" path="#['/services/' ++ vars.route.resource]">
+                    <http:headers>#[{
+                        "Content-Type": "text/xml; charset=utf-8",
+                        SOAPAction: '"' ++ "urn:labs:" ++ upper(vars.route.operation[0]) ++ vars.route.operation[1 to -1] ++ '"'
+                    }]</http:headers>
+                    <http:response-validator>
+                        <http:success-status-code-validator values="200,500"/>
+                    </http:response-validator>
+                </http:request>
+                <choice>
+                    <when expression="#[attributes.statusCode == 500]">
+                        <flow-ref name="soapFaultToRest"/>
+                    </when>
+                    <otherwise>
+                        <set-variable variableName="status" value="#[vars.route.status]"/>
+                        <choice>
+                            <when expression="#[vars.status == 204]">
+                                <set-payload value="#[null]"/>
+                            </when>
+                            <otherwise>
+                                <set-payload value="#[import restResponse from modules::LabsRest
+                                    output application/json --- restResponse(vars.route.operation, payload.Envelope.Body)]"/>
+                            </otherwise>
+                        </choice>
+                    </otherwise>
+                </choice>
+            </otherwise>
+        </choice>
+        <error-handler>
+            <on-error-propagate logException="true">
+                <logger level="ERROR" message="#['Labs REST adapter: ' ++ (error.description default 'unknown error')]"/>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <sub-flow name="soapFaultToRest">
+        <set-variable variableName="fault" value="#[output application/java ---
+            payload.Envelope.Body.Fault.detail.labsErrorDetail default {}]"/>
+        <set-variable variableName="status" value="#[output application/java ---
+            (vars.fault.status default (if ((payload.Envelope.Body.Fault.faultcode default '') endsWith 'Client') 400 else 502)) as Number]"/>
+        <set-payload value="#[output application/json
+            var reasons = {'400': 'Bad Request', '404': 'Not Found', '409': 'Conflict',
+                           '500': 'Internal Server Error', '502': 'Bad Gateway'}
+            ---
+            {status: vars.status, error: reasons[(vars.status as String)] default 'Error',
+             message: vars.fault.message default 'Ошибка SOAP-сервиса'}]"/>
+    </sub-flow>
+</mule>
