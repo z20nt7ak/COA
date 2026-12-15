@@ -15,7 +15,7 @@ services:
     volumes:
       - pg_lab_work:/var/lib/postgresql
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${LAB4_DB_PORT:-15433}:5432"
 
   config-server:
     image: eclipse-temurin:21-jre
@@ -23,7 +23,7 @@ services:
     volumes:
       - ./config-server/target/config-server-0.0.1-SNAPSHOT.jar:/app.jar:ro
     ports:
-      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:${LAB4_CONFIG_PORT:-18888}:8888"
 
   discovery-server:
     image: eclipse-temurin:21-jre
@@ -31,11 +31,13 @@ services:
     volumes:
       - ./discovery-server/target/discovery-server-0.0.1-SNAPSHOT.jar:/app.jar:ro
     ports:
-      - "127.0.0.1:8761:8761"
+      - "127.0.0.1:${LAB4_DISCOVERY_PORT:-18761}:8761"
 
   labs-1: &labs
     image: eclipse-temurin:21-jre
     command: java -jar /app.jar
+    ports:
+      - "127.0.0.1:${LAB4_SOAP_PORT:-18082}:8082"
     volumes:
       - ./labs-service/target/labs.jar:/app.jar:ro
       - ./certs/server-keystore.p12:/certs/server-keystore.p12:ro
@@ -58,6 +60,7 @@ services:
 
   labs-2:
     <<: *labs
+    ports: []
     environment:
       <<: *labs-env
       SERVER_PORT: "8084"
@@ -109,10 +112,17 @@ services:
       BARS_UPSTREAM_URL: http://haproxy:8090
       SPRING_APPLICATION_JSON: *eureka
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${LAB4_GATEWAY_PORT:-18080}:8080"
     depends_on:
       - discovery-server
       - haproxy
+
+  mule:
+    build: ./mule
+    ports:
+      - "127.0.0.1:${LAB4_MULE_PORT:-18081}:8081"
+    depends_on:
+      - labs-1
 
   front:
     image: nginx:1.27
@@ -122,7 +132,7 @@ services:
       - ./certs/server.crt:/certs/server.crt:ro
       - ./certs/server.key:/certs/server.key:ro
     ports:
-      - "0.0.0.0:3000:443"
+      - "0.0.0.0:${LAB4_FRONTEND_PORT:-13000}:443"
     depends_on:
       - api-gateway
 

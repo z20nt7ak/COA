@@ -18,6 +18,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <cxf.version>4.2.5</cxf.version>
     </properties>
 
 
@@ -34,6 +35,14 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>org.apache.cxf</groupId>
+            <artifactId>cxf-spring-boot-starter-jaxws</artifactId>
+            <version>${cxf.version}</version>
+        </dependency>
+
+
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -94,6 +103,40 @@
     <build>
         <finalName>labs</finalName>
         <plugins>
+            <plugin>
+                <groupId>org.apache.cxf</groupId>
+                <artifactId>cxf-codegen-plugin</artifactId>
+                <version>${cxf.version}</version>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>wsdl2java</goal>
+                        </goals>
+                        <configuration>
+                            <wsdlRoot>${project.basedir}/src/main/resources/wsdl</wsdlRoot>
+                            <includes>
+                                <include>lab-works.wsdl</include>
+                                <include>disciplines.wsdl</include>
+                            </includes>
+                            <defaultOptions>
+                                <bindingFiles>
+                                    <bindingFile>${project.basedir}/src/main/jaxws/bindings.xml</bindingFile>
+                                </bindingFiles>
+                                <dependencies>
+                                    <dependency>${project.basedir}/src/main/resources/wsdl/labs-service.xsd</dependency>
+                                </dependencies>
+                                <packagenames>
+                                    <packagename>urn:labs=org.example.labs.soap.contract</packagename>
+                                </packagenames>
+                                <extraargs>
+                                    <extraarg>-suppress-generated-date</extraarg>
+                                </extraargs>
+                            </defaultOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

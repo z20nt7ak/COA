@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
+           xmlns:tns="urn:labs"
+           targetNamespace="urn:labs"
+           elementFormDefault="qualified"
+           jaxb:version="3.0">
+
+  <!-- Общие типы -->
+
+  <xs:simpleType name="EntityId">
+    <xs:restriction base="xs:long">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonNegativeLong">
+    <xs:restriction base="xs:long">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Difficulty">
+    <xs:annotation>
+      <xs:appinfo>
+        <jaxb:typesafeEnumClass name="SoapDifficulty"/>
+      </xs:appinfo>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="VERY_EASY"/>
+      <xs:enumeration value="EASY"/>
+      <xs:enumeration value="VERY_HARD"/>
+      <xs:enumeration value="TERRIBLE"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Coordinates">
+    <xs:sequence>
+      <xs:element name="x" type="xs:int"/>
+      <xs:element name="y" type="xs:double"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DisciplineReference">
+    <xs:sequence>
+      <xs:element name="id" type="tns:EntityId"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DisciplineData">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="practiceHours" type="xs:long"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Discipline">
+    <xs:sequence>
+      <xs:element name="id" type="tns:EntityId"/>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="practiceHours" type="xs:long"/>
+      <xs:element name="labsCount" type="tns:NonNegativeLong"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LabWorkData">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="coordinates" type="tns:Coordinates"/>
+      <xs:element name="minimalPoint" type="xs:int"/>
+      <xs:element name="difficulty" type="tns:Difficulty" minOccurs="0" nillable="true"/>
+      <xs:element name="discipline" type="tns:DisciplineReference" minOccurs="0" nillable="true"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LabWork">
+    <xs:sequence>
+      <xs:element name="id" type="tns:EntityId"/>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="coordinates" type="tns:Coordinates"/>
+      <xs:element name="creationDate" type="xs:dateTime"/>
+      <xs:element name="minimalPoint" type="xs:int"/>
+      <xs:element name="difficulty" type="tns:Difficulty" minOccurs="0" nillable="true"/>
+      <xs:element name="discipline" type="tns:Discipline" minOccurs="0" nillable="true"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="NameGroup">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="count" type="tns:NonNegativeLong"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="IdList">
+    <xs:sequence>
+      <xs:element name="id" type="tns:EntityId" maxOccurs="1000"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SortCriterion">
+    <xs:annotation>
+      <xs:appinfo>
+        <jaxb:class name="SoapSortCriterion"/>
+      </xs:appinfo>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="field" type="xs:string"/>
+      <xs:element name="direction" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SortCriteria">
+    <xs:sequence>
+      <xs:element name="criterion" type="tns:SortCriterion" maxOccurs="12"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LabWorkPage">
+    <xs:sequence>
+      <xs:element name="page" type="xs:int"/>
+      <xs:element name="size" type="xs:int"/>
+      <xs:element name="totalElements" type="tns:NonNegativeLong"/>
+      <xs:element name="totalPages" type="xs:int"/>
+      <xs:element name="content" type="tns:LabWork" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DisciplinePage">
+    <xs:sequence>
+      <xs:element name="page" type="xs:int"/>
+      <xs:element name="size" type="xs:int"/>
+      <xs:element name="totalElements" type="tns:NonNegativeLong"/>
+      <xs:element name="totalPages" type="xs:int"/>
+      <xs:element name="content" type="tns:Discipline" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="NameGroupPage">
+    <xs:sequence>
+      <xs:element name="page" type="xs:int"/>
+      <xs:element name="size" type="xs:int"/>
+      <xs:element name="totalElements" type="tns:NonNegativeLong"/>
+      <xs:element name="totalPages" type="xs:int"/>
+      <xs:element name="content" type="tns:NameGroup" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Запросы поиска -->
+
+  <xs:complexType name="LabWorkFilter">
+    <xs:sequence>
+      <xs:element name="page" type="xs:int" minOccurs="0"/>
+      <xs:element name="size" type="xs:int" minOccurs="0"/>
+      <xs:element name="sortBy" type="xs:string" minOccurs="0"/>
+      <xs:element name="sortType" type="xs:string" minOccurs="0"/>
+      <xs:element name="sort" type="tns:SortCriteria" minOccurs="0"/>
+      <xs:element name="id" type="tns:IdList" minOccurs="0"/>
+      <xs:element name="name" type="xs:string" minOccurs="0"/>
+      <xs:element name="xFrom" type="xs:int" minOccurs="0"/>
+      <xs:element name="xTo" type="xs:int" minOccurs="0"/>
+      <xs:element name="yFrom" type="xs:double" minOccurs="0"/>
+      <xs:element name="yTo" type="xs:double" minOccurs="0"/>
+      <xs:element name="creationDateFrom" type="xs:date" minOccurs="0"/>
+      <xs:element name="creationDateTo" type="xs:date" minOccurs="0"/>
+      <xs:element name="dateTimeZone" type="xs:string" minOccurs="0"/>
+      <xs:element name="minimalPointFrom" type="xs:int" minOccurs="0"/>
+      <xs:element name="minimalPointTo" type="xs:int" minOccurs="0"/>
+      <xs:element name="difficulty" type="tns:Difficulty" minOccurs="0"/>
+      <xs:element name="hasDifficulty" type="xs:boolean" minOccurs="0"/>
+      <xs:element name="hasDiscipline" type="xs:boolean" minOccurs="0"/>
+      <xs:element name="disciplineIds" type="tns:IdList" minOccurs="0"/>
+      <xs:element name="disciplineName" type="xs:string" minOccurs="0"/>
+      <xs:element name="disciplinePracticeHoursFrom" type="xs:long" minOccurs="0"/>
+      <xs:element name="disciplinePracticeHoursTo" type="xs:long" minOccurs="0"/>
+      <xs:element name="disciplineLabsCountFrom" type="tns:NonNegativeLong" minOccurs="0"/>
+      <xs:element name="disciplineLabsCountTo" type="tns:NonNegativeLong" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DisciplineFilter">
+    <xs:sequence>
+      <xs:element name="page" type="xs:int" minOccurs="0"/>
+      <xs:element name="size" type="xs:int" minOccurs="0"/>
+      <xs:element name="sortBy" type="xs:string" minOccurs="0"/>
+      <xs:element name="sortDirection" type="xs:string" minOccurs="0"/>
+      <xs:element name="sort" type="tns:SortCriteria" minOccurs="0"/>
+      <xs:element name="ids" type="tns:IdList" minOccurs="0"/>
+      <xs:element name="name" type="xs:string" minOccurs="0"/>
+      <xs:element name="practiceHoursFrom" type="xs:long" minOccurs="0"/>
+      <xs:element name="practiceHoursTo" type="xs:long" minOccurs="0"/>
+      <xs:element name="labsCountFrom" type="tns:NonNegativeLong" minOccurs="0"/>
+      <xs:element name="labsCountTo" type="tns:NonNegativeLong" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Лабораторные работы -->
+
+  <xs:element name="createLabWorkRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="labWork" type="tns:LabWorkData"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="createLabWorkResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="labWork" type="tns:LabWork"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="listLabWorksRequest">
+    <xs:complexType>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="listLabWorksResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="labWork" type="tns:LabWork" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="searchLabWorksRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="filter" type="tns:LabWorkFilter"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="searchLabWorksResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="page" type="tns:LabWorkPage"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getLabWorkRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getLabWorkResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="labWork" type="tns:LabWork"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="updateLabWorkRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+        <xs:element name="labWork" type="tns:LabWorkData"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="updateLabWorkResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="labWork" type="tns:LabWork"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="deleteLabWorkRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="deleteLabWorkResponse">
+    <xs:complexType>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getLabWorkByMinIdRequest">
+    <xs:complexType>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getLabWorkByMinIdResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="labWork" type="tns:LabWork"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getLabWorksByMaxDifficultyRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="page" type="xs:int" minOccurs="0"/>
+        <xs:element name="size" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getLabWorksByMaxDifficultyResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="page" type="tns:LabWorkPage"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="groupLabWorksByNameRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="page" type="xs:int" minOccurs="0"/>
+        <xs:element name="size" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="groupLabWorksByNameResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="page" type="tns:NameGroupPage"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="linkLabWorkRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+        <xs:element name="disciplineId" type="tns:EntityId"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="linkLabWorkResponse">
+    <xs:complexType>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="unlinkLabWorkRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+        <xs:element name="disciplineId" type="tns:EntityId"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="unlinkLabWorkResponse">
+    <xs:complexType>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Дисциплины -->
+
+  <xs:element name="createDisciplineRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="discipline" type="tns:DisciplineData"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="createDisciplineResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="discipline" type="tns:Discipline"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="listDisciplinesRequest">
+    <xs:complexType>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="listDisciplinesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="discipline" type="tns:Discipline" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="searchDisciplinesRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="filter" type="tns:DisciplineFilter"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="searchDisciplinesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="page" type="tns:DisciplinePage"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getDisciplineRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="getDisciplineResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="discipline" type="tns:Discipline"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="updateDisciplineRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+        <xs:element name="discipline" type="tns:DisciplineData"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="updateDisciplineResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="discipline" type="tns:Discipline"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="deleteDisciplineRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="tns:EntityId"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="deleteDisciplineResponse">
+    <xs:complexType>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Детали SOAP Fault -->
+
+  <xs:element name="labsErrorDetail">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="status" type="xs:int"/>
+        <xs:element name="message" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

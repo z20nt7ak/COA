@@ -1,5 +1,7 @@
 package org.example.labs.dto.request;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,6 +11,7 @@ import static org.example.labs.validation.Limits.*;
 @Getter
 @Setter
 @NoArgsConstructor
+@XmlAccessorType(XmlAccessType.PROPERTY)
 public class DisciplineRequestDto {
     @NotBlank(message = NAME_BLANK_MESSAGE)
     private String name;

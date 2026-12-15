@@ -1,0 +1,159 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:labs" name="DisciplineSoapService" xmlns:tns="urn:labs">
+  <wsdl:types>
+    <xs:schema>
+      <xs:import namespace="urn:labs" schemaLocation="labs-service.xsd" />
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="createDisciplineRequest">
+    <wsdl:part name="parameters" element="tns:createDisciplineRequest" />
+  </wsdl:message>
+  <wsdl:message name="createDisciplineResponse">
+    <wsdl:part name="parameters" element="tns:createDisciplineResponse" />
+  </wsdl:message>
+  <wsdl:message name="listDisciplinesRequest">
+    <wsdl:part name="parameters" element="tns:listDisciplinesRequest" />
+  </wsdl:message>
+  <wsdl:message name="listDisciplinesResponse">
+    <wsdl:part name="parameters" element="tns:listDisciplinesResponse" />
+  </wsdl:message>
+  <wsdl:message name="searchDisciplinesRequest">
+    <wsdl:part name="parameters" element="tns:searchDisciplinesRequest" />
+  </wsdl:message>
+  <wsdl:message name="searchDisciplinesResponse">
+    <wsdl:part name="parameters" element="tns:searchDisciplinesResponse" />
+  </wsdl:message>
+  <wsdl:message name="getDisciplineRequest">
+    <wsdl:part name="parameters" element="tns:getDisciplineRequest" />
+  </wsdl:message>
+  <wsdl:message name="getDisciplineResponse">
+    <wsdl:part name="parameters" element="tns:getDisciplineResponse" />
+  </wsdl:message>
+  <wsdl:message name="updateDisciplineRequest">
+    <wsdl:part name="parameters" element="tns:updateDisciplineRequest" />
+  </wsdl:message>
+  <wsdl:message name="updateDisciplineResponse">
+    <wsdl:part name="parameters" element="tns:updateDisciplineResponse" />
+  </wsdl:message>
+  <wsdl:message name="deleteDisciplineRequest">
+    <wsdl:part name="parameters" element="tns:deleteDisciplineRequest" />
+  </wsdl:message>
+  <wsdl:message name="deleteDisciplineResponse">
+    <wsdl:part name="parameters" element="tns:deleteDisciplineResponse" />
+  </wsdl:message>
+  <wsdl:message name="LabsFaultMessage">
+    <wsdl:part name="fault" element="tns:labsErrorDetail" />
+  </wsdl:message>
+  <wsdl:portType name="DisciplinePortType">
+    <wsdl:operation name="createDiscipline">
+      <wsdl:input message="tns:createDisciplineRequest" />
+      <wsdl:output message="tns:createDisciplineResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="listDisciplines">
+      <wsdl:input message="tns:listDisciplinesRequest" />
+      <wsdl:output message="tns:listDisciplinesResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="searchDisciplines">
+      <wsdl:input message="tns:searchDisciplinesRequest" />
+      <wsdl:output message="tns:searchDisciplinesResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="getDiscipline">
+      <wsdl:input message="tns:getDisciplineRequest" />
+      <wsdl:output message="tns:getDisciplineResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="updateDiscipline">
+      <wsdl:input message="tns:updateDisciplineRequest" />
+      <wsdl:output message="tns:updateDisciplineResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="deleteDiscipline">
+      <wsdl:input message="tns:deleteDisciplineRequest" />
+      <wsdl:output message="tns:deleteDisciplineResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="DisciplineSoapBinding" type="tns:DisciplinePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="createDiscipline">
+      <soap:operation soapAction="urn:labs:CreateDiscipline" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="listDisciplines">
+      <soap:operation soapAction="urn:labs:ListDisciplines" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="searchDisciplines">
+      <soap:operation soapAction="urn:labs:SearchDisciplines" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getDiscipline">
+      <soap:operation soapAction="urn:labs:GetDiscipline" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="updateDiscipline">
+      <soap:operation soapAction="urn:labs:UpdateDiscipline" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="deleteDiscipline">
+      <soap:operation soapAction="urn:labs:DeleteDiscipline" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="DisciplineSoapService">
+    <wsdl:port name="DisciplinePort" binding="tns:DisciplineSoapBinding">
+      <soap:address location="http://localhost:8082/services/disciplines" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

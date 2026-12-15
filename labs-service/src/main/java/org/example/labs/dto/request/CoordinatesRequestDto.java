@@ -1,5 +1,7 @@
 package org.example.labs.dto.request;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,6 +14,7 @@ import static org.example.labs.validation.Limits.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@XmlAccessorType(XmlAccessType.PROPERTY)
 public class CoordinatesRequestDto {
 
     @NotNull(message = "Укажите координату X")

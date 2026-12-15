@@ -1,0 +1,274 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:labs" name="LabWorkSoapService" xmlns:tns="urn:labs">
+  <wsdl:types>
+    <xs:schema>
+      <xs:import namespace="urn:labs" schemaLocation="labs-service.xsd" />
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="createLabWorkRequest">
+    <wsdl:part name="parameters" element="tns:createLabWorkRequest" />
+  </wsdl:message>
+  <wsdl:message name="createLabWorkResponse">
+    <wsdl:part name="parameters" element="tns:createLabWorkResponse" />
+  </wsdl:message>
+  <wsdl:message name="listLabWorksRequest">
+    <wsdl:part name="parameters" element="tns:listLabWorksRequest" />
+  </wsdl:message>
+  <wsdl:message name="listLabWorksResponse">
+    <wsdl:part name="parameters" element="tns:listLabWorksResponse" />
+  </wsdl:message>
+  <wsdl:message name="searchLabWorksRequest">
+    <wsdl:part name="parameters" element="tns:searchLabWorksRequest" />
+  </wsdl:message>
+  <wsdl:message name="searchLabWorksResponse">
+    <wsdl:part name="parameters" element="tns:searchLabWorksResponse" />
+  </wsdl:message>
+  <wsdl:message name="getLabWorkRequest">
+    <wsdl:part name="parameters" element="tns:getLabWorkRequest" />
+  </wsdl:message>
+  <wsdl:message name="getLabWorkResponse">
+    <wsdl:part name="parameters" element="tns:getLabWorkResponse" />
+  </wsdl:message>
+  <wsdl:message name="updateLabWorkRequest">
+    <wsdl:part name="parameters" element="tns:updateLabWorkRequest" />
+  </wsdl:message>
+  <wsdl:message name="updateLabWorkResponse">
+    <wsdl:part name="parameters" element="tns:updateLabWorkResponse" />
+  </wsdl:message>
+  <wsdl:message name="deleteLabWorkRequest">
+    <wsdl:part name="parameters" element="tns:deleteLabWorkRequest" />
+  </wsdl:message>
+  <wsdl:message name="deleteLabWorkResponse">
+    <wsdl:part name="parameters" element="tns:deleteLabWorkResponse" />
+  </wsdl:message>
+  <wsdl:message name="getLabWorkByMinIdRequest">
+    <wsdl:part name="parameters" element="tns:getLabWorkByMinIdRequest" />
+  </wsdl:message>
+  <wsdl:message name="getLabWorkByMinIdResponse">
+    <wsdl:part name="parameters" element="tns:getLabWorkByMinIdResponse" />
+  </wsdl:message>
+  <wsdl:message name="getLabWorksByMaxDifficultyRequest">
+    <wsdl:part name="parameters" element="tns:getLabWorksByMaxDifficultyRequest" />
+  </wsdl:message>
+  <wsdl:message name="getLabWorksByMaxDifficultyResponse">
+    <wsdl:part name="parameters" element="tns:getLabWorksByMaxDifficultyResponse" />
+  </wsdl:message>
+  <wsdl:message name="groupLabWorksByNameRequest">
+    <wsdl:part name="parameters" element="tns:groupLabWorksByNameRequest" />
+  </wsdl:message>
+  <wsdl:message name="groupLabWorksByNameResponse">
+    <wsdl:part name="parameters" element="tns:groupLabWorksByNameResponse" />
+  </wsdl:message>
+  <wsdl:message name="linkLabWorkRequest">
+    <wsdl:part name="parameters" element="tns:linkLabWorkRequest" />
+  </wsdl:message>
+  <wsdl:message name="linkLabWorkResponse">
+    <wsdl:part name="parameters" element="tns:linkLabWorkResponse" />
+  </wsdl:message>
+  <wsdl:message name="unlinkLabWorkRequest">
+    <wsdl:part name="parameters" element="tns:unlinkLabWorkRequest" />
+  </wsdl:message>
+  <wsdl:message name="unlinkLabWorkResponse">
+    <wsdl:part name="parameters" element="tns:unlinkLabWorkResponse" />
+  </wsdl:message>
+  <wsdl:message name="LabsFaultMessage">
+    <wsdl:part name="fault" element="tns:labsErrorDetail" />
+  </wsdl:message>
+  <wsdl:portType name="LabWorkPortType">
+    <wsdl:operation name="createLabWork">
+      <wsdl:input message="tns:createLabWorkRequest" />
+      <wsdl:output message="tns:createLabWorkResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="listLabWorks">
+      <wsdl:input message="tns:listLabWorksRequest" />
+      <wsdl:output message="tns:listLabWorksResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="searchLabWorks">
+      <wsdl:input message="tns:searchLabWorksRequest" />
+      <wsdl:output message="tns:searchLabWorksResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="getLabWork">
+      <wsdl:input message="tns:getLabWorkRequest" />
+      <wsdl:output message="tns:getLabWorkResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="updateLabWork">
+      <wsdl:input message="tns:updateLabWorkRequest" />
+      <wsdl:output message="tns:updateLabWorkResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="deleteLabWork">
+      <wsdl:input message="tns:deleteLabWorkRequest" />
+      <wsdl:output message="tns:deleteLabWorkResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="getLabWorkByMinId">
+      <wsdl:input message="tns:getLabWorkByMinIdRequest" />
+      <wsdl:output message="tns:getLabWorkByMinIdResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="getLabWorksByMaxDifficulty">
+      <wsdl:input message="tns:getLabWorksByMaxDifficultyRequest" />
+      <wsdl:output message="tns:getLabWorksByMaxDifficultyResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="groupLabWorksByName">
+      <wsdl:input message="tns:groupLabWorksByNameRequest" />
+      <wsdl:output message="tns:groupLabWorksByNameResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="linkLabWork">
+      <wsdl:input message="tns:linkLabWorkRequest" />
+      <wsdl:output message="tns:linkLabWorkResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="unlinkLabWork">
+      <wsdl:input message="tns:unlinkLabWorkRequest" />
+      <wsdl:output message="tns:unlinkLabWorkResponse" />
+      <wsdl:fault name="LabsFault" message="tns:LabsFaultMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="LabWorkSoapBinding" type="tns:LabWorkPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="createLabWork">
+      <soap:operation soapAction="urn:labs:CreateLabWork" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="listLabWorks">
+      <soap:operation soapAction="urn:labs:ListLabWorks" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="searchLabWorks">
+      <soap:operation soapAction="urn:labs:SearchLabWorks" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getLabWork">
+      <soap:operation soapAction="urn:labs:GetLabWork" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="updateLabWork">
+      <soap:operation soapAction="urn:labs:UpdateLabWork" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="deleteLabWork">
+      <soap:operation soapAction="urn:labs:DeleteLabWork" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getLabWorkByMinId">
+      <soap:operation soapAction="urn:labs:GetLabWorkByMinId" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getLabWorksByMaxDifficulty">
+      <soap:operation soapAction="urn:labs:GetLabWorksByMaxDifficulty" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="groupLabWorksByName">
+      <soap:operation soapAction="urn:labs:GroupLabWorksByName" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="linkLabWork">
+      <soap:operation soapAction="urn:labs:LinkLabWork" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="unlinkLabWork">
+      <soap:operation soapAction="urn:labs:UnlinkLabWork" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="LabsFault">
+        <soap:fault name="LabsFault" use="literal" />
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="LabWorkSoapService">
+    <wsdl:port name="LabWorkPort" binding="tns:LabWorkSoapBinding">
+      <soap:address location="http://localhost:8082/services/lab-works" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
