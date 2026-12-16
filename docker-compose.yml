@@ -47,9 +47,7 @@ services:
       SERVER_PORT: "8082"
       EUREKA_INSTANCE_HOSTNAME: labs-1
       CONFIG_SERVER_URL: http://config-server:8888
-      SPRING_DATASOURCE_URL: jdbc:postgresql://lab_work_db:5432/lab_work_db
       SPRING_DATASOURCE_PASSWORD: "0000"
-      SPRING_APPLICATION_JSON: &eureka '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8761/eureka/"}}}}'
     depends_on:
       - lab_work_db
       - config-server
@@ -107,7 +105,6 @@ services:
     environment:
       TRUSTSTORE_PASSWORD: ${TRUSTSTORE_PASSWORD:?Set TRUSTSTORE_PASSWORD in .env}
       BARS_UPSTREAM_URL: http://haproxy:8090
-      SPRING_APPLICATION_JSON: *eureka
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
