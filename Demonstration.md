@@ -13,7 +13,6 @@ Labs
 Запуск нового инстанса lab
 docker compose run -d --no-deps --name labs-3 \
 -e EUREKA_INSTANCE_HOSTNAME=labs-3 \
--e EUREKA_INSTANCE_INSTANCE_ID=labs-3 \
 labs-2
 
 Остановка
@@ -74,3 +73,6 @@ curl -fsS -X DELETE \
 ```
 
 ssh -L 8761:127.0.0.1:8761 root@176.12.70.243
+
+
+set server bars_instances/bars-1 state drain
